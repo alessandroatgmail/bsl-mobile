@@ -1,18 +1,17 @@
 // stores/authStore.ts
-
 import { create } from "zustand";
 
 interface AuthState {
-  token: string | null;
+  isAuthenticated: boolean;
   isLoading: boolean;
-  login: (token: string) => void;
+  // Temporary login/logout for UI testing — replace with real API later
+  login: () => void;
   logout: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
-  isLoading: true,      // true on startup: we don't know yet if user is logged in
-
-  login: (token) => set({ token, isLoading: false }),
-  logout: () => set({ token: null, isLoading: false }),
+  isAuthenticated: false,
+  isLoading: false,
+  login: () => set({ isAuthenticated: true }),
+  logout: () => set({ isAuthenticated: false }),
 }));

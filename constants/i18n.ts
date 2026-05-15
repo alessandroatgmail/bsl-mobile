@@ -7,6 +7,46 @@ import { getLocales } from "expo-localization";
 
 const translations = {
   it: {
+    // register
+    register: {
+          title: "Registrazione",
+          subtitle: "Compila il modulo per creare il tuo account",
+          submit: "Registrati",
+          alreadyHaveAccount: "Hai già un account?",
+          successTitle: "Registrazione Inviata!",
+          successMessage: "La tua richiesta è stata ricevuta. Il tuo account è in attesa di approvazione.",
+          redirecting: "Reindirizzamento al login...",
+          acsiInfo: "Ti verrà richiesto il tesseramento ACSI dopo un mese o prima di partecipare a una lezione.",
+          sections: {
+            personal: "Informazioni Personali",
+            address: "Indirizzo",
+            account: "Dettagli Account",
+            acsi: "Tesseramento ACSI",
+            terms: "Termini e Condizioni",
+          },
+          fields: {
+            name: "Nome", surname: "Cognome", placeOfBirth: "Luogo di Nascita",
+            dateOfBirth: "Data di Nascita", fiscalCode: "Codice Fiscale / N.I.",
+            phone: "Telefono", street: "Via", postcode: "CAP", city: "Città",
+            country: "Paese", confirmPassword: "Conferma Password",
+            isAcsiMember: "Sono già un tesserato ACSI",
+            acsiNumber: "Numero Tessera ACSI", acsiExpirationDate: "Data Scadenza Tessera",
+            termsAccepted: "Accetto i termini e condizioni e la privacy policy",
+            marketingConsent: "Acconsento a ricevere comunicazioni di marketing",
+          },
+          placeholders: { city: "Cerca città...", autoFilled: "Auto-compilato dalla città" },
+          errors: {
+            nameRequired: "Nome richiesto", surnameRequired: "Cognome richiesto",
+            emailRequired: "Email richiesta", emailInvalid: "Email non valida",
+            phoneRequired: "Telefono richiesto", passwordRequired: "Password richiesta",
+            passwordShort: "Minimo 8 caratteri", passwordMismatch: "Le password non corrispondono",
+            streetRequired: "Indirizzo richiesto", postcodeRequired: "CAP richiesto",
+            cityRequired: "Città richiesta", placeOfBirthRequired: "Luogo di nascita richiesto",
+            dateOfBirthRequired: "Data di nascita richiesta", fiscalCodeRequired: "Codice fiscale richiesto",
+            acsiNumberRequired: "Numero ACSI richiesto", acsiDateRequired: "Data scadenza richiesta",
+            termsRequired: "Devi accettare i termini e condizioni",
+          },
+    },
     // Tab bar
     tabs: {
       home: "Home",
@@ -60,6 +100,46 @@ const translations = {
   },
 
   en: {
+    // Register:
+    register: {
+      title: "Registration",
+      subtitle: "Fill out the form to create your account",
+      submit: "Register",
+      alreadyHaveAccount: "Already have an account?",
+      successTitle: "Registration Submitted!",
+      successMessage: "Your request has been received. Your account is pending admin approval.",
+      redirecting: "Redirecting to login...",
+      acsiInfo: "You will be required to request ACSI membership after one month or before joining an actual class/event.",
+      sections: {
+        personal: "Personal Information",
+        address: "Address",
+        account: "Account Details",
+        acsi: "ACSI Membership",
+        terms: "Terms and Conditions",
+      },
+      fields: {
+        name: "Name", surname: "Surname", placeOfBirth: "Place of Birth",
+        dateOfBirth: "Date of Birth", fiscalCode: "Fiscal Code / N.I.",
+        phone: "Phone", street: "Street", postcode: "Postcode", city: "City",
+        country: "Country", confirmPassword: "Confirm Password",
+        isAcsiMember: "I am already an ACSI member",
+        acsiNumber: "ACSI Membership Number", acsiExpirationDate: "Membership Expiration Date",
+        termsAccepted: "I accept the terms and conditions and privacy policy",
+        marketingConsent: "I consent to receive marketing communications and newsletters",
+      },
+      placeholders: { city: "Search city...", autoFilled: "Auto-filled from city" },
+      errors: {
+        nameRequired: "Name required", surnameRequired: "Surname required",
+        emailRequired: "Email required", emailInvalid: "Invalid email",
+        phoneRequired: "Phone required", passwordRequired: "Password required",
+        passwordShort: "Minimum 8 characters", passwordMismatch: "Passwords do not match",
+        streetRequired: "Street address required", postcodeRequired: "Postcode required",
+        cityRequired: "City required", placeOfBirthRequired: "Place of birth required",
+        dateOfBirthRequired: "Date of birth required", fiscalCodeRequired: "Fiscal code required",
+        acsiNumberRequired: "ACSI number required", acsiDateRequired: "Expiration date required",
+        termsRequired: "You must accept the terms and conditions",
+      },
+    },
     // Tab bar
     tabs: {
       home: "Home",
