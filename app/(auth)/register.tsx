@@ -12,16 +12,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
-  Dimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import i18n from "@/constants/i18n";
-
-const BRAND_ORANGE = "#e67e22";
-const BRAND_GOLD = "#d4b896";
-const BRAND_DARK = "#2b2b2b";
-
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+import {
+  authStyles,
+  BRAND_ORANGE,
+  BRAND_GOLD,
+  BRAND_DARK,
+  SCREEN_HEIGHT,
+} from "@/styles/auth.styles";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface FormData {
@@ -78,16 +78,16 @@ function Field({
   editable?: boolean;
 }) {
   return (
-    <View style={styles.fieldWrapper}>
-      <Text style={styles.label}>
+    <View style={authStyles.fieldWrapper}>
+      <Text style={authStyles.label}>
         {label}
-        {required && <Text style={styles.required}> *</Text>}
+        {required && <Text style={authStyles.required}> *</Text>}
       </Text>
       <TextInput
         style={[
-          styles.input,
-          !!error && styles.inputError,
-          !editable && styles.inputReadOnly,
+          authStyles.input,
+          !!error && authStyles.inputError,
+          !editable && authStyles.inputReadOnly,
         ]}
         value={value}
         onChangeText={onChangeText}
@@ -99,7 +99,7 @@ function Field({
         autoCorrect={false}
         editable={editable}
       />
-      {!!error && <Text style={styles.errorText}>{error}</Text>}
+      {!!error && <Text style={authStyles.errorText}>{error}</Text>}
     </View>
   );
 }
@@ -123,7 +123,7 @@ function CheckboxField({
         </View>
         <Text style={styles.checkboxLabel}>{label}</Text>
       </TouchableOpacity>
-      {!!error && <Text style={styles.errorText}>{error}</Text>}
+      {!!error && <Text style={authStyles.errorText}>{error}</Text>}
     </View>
   );
 }
@@ -217,18 +217,18 @@ export default function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.root}
+      style={authStyles.root}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={authStyles.scroll}
         keyboardShouldPersistTaps="handled"
       >
         {/* ── Header ───────────────────────────────── */}
         <View style={styles.header}>
           <Image
             source={require("@/assets/images/logo-b.png")}
-            style={styles.logo}
+            style={authStyles.logo}
             resizeMode="contain"
           />
           <Text style={styles.title}>{i18n.t("register.title")}</Text>
@@ -236,7 +236,7 @@ export default function RegisterScreen() {
         </View>
 
         {/* ── Form ─────────────────────────────────── */}
-        <View style={styles.form}>
+        <View style={authStyles.form}>
 
           <SectionTitle label={i18n.t("register.sections.personal")} />
           <Field label={i18n.t("register.fields.name")} value={formData.name} onChangeText={v => update("name", v)} error={errors.name} required />
@@ -283,13 +283,13 @@ export default function RegisterScreen() {
           <CheckboxField label={i18n.t("register.fields.marketingConsent")} checked={formData.marketingConsent} onToggle={() => update("marketingConsent", !formData.marketingConsent)} />
 
           {!!formError && (
-            <View style={styles.formErrorBox}>
-              <Text style={styles.formErrorText}>{formError}</Text>
+            <View style={authStyles.errorBox}>
+              <Text style={authStyles.errorText}>{formError}</Text>
             </View>
           )}
 
           <TouchableOpacity
-            style={[styles.button, isLoading && styles.buttonDisabled]}
+            style={[authStyles.button, isLoading && authStyles.buttonDisabled]}
             onPress={handleSubmit}
             disabled={isLoading}
             activeOpacity={0.8}
@@ -297,13 +297,13 @@ export default function RegisterScreen() {
             {isLoading ? (
               <ActivityIndicator color="#ffffff" />
             ) : (
-              <Text style={styles.buttonText}>{i18n.t("register.submit")}</Text>
+              <Text style={authStyles.buttonText}>{i18n.t("register.submit")}</Text>
             )}
           </TouchableOpacity>
 
-          <Text style={styles.loginText}>
+          <Text style={authStyles.linkText}>
             {i18n.t("register.alreadyHaveAccount")}{" "}
-            <Text style={styles.loginLink} onPress={() => router.push("/(auth)/login")}>
+            <Text style={authStyles.linkHighlight} onPress={() => router.push("/(auth)/login")}>
               {i18n.t("auth.login")}
             </Text>
           </Text>
@@ -314,29 +314,13 @@ export default function RegisterScreen() {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
+// Only register-specific styles — everything shared lives in auth.styles.ts
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-  },
-
-  scroll: {
-    flexGrow: 1,
-  },
-
-  // ── Header ─────────────────────────────────────
   header: {
     alignItems: "center",
     paddingTop: SCREEN_HEIGHT * 0.07,
     paddingBottom: SCREEN_HEIGHT * 0.03,
     paddingHorizontal: 24,
-  },
-
-  logo: {
-    height: 56,
-    width: 180,
-    marginBottom: 16,
   },
 
   title: {
@@ -354,12 +338,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
-  // ── Form ───────────────────────────────────────
-  form: {
-    paddingHorizontal: 24,
-    paddingBottom: 48,
-  },
-
+  // ── Section ───────────────────────────────────
   sectionWrapper: {
     marginTop: 8,
     marginBottom: 16,
@@ -377,47 +356,7 @@ const styles = StyleSheet.create({
     backgroundColor: `${BRAND_GOLD}4D`,
   },
 
-  fieldWrapper: {
-    marginBottom: 16,
-  },
-
-  label: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: BRAND_DARK,
-    marginBottom: 6,
-  },
-
-  required: {
-    color: "#dc2626",
-  },
-
-  input: {
-    borderWidth: 1,
-    borderColor: `${BRAND_GOLD}99`,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: BRAND_DARK,
-    backgroundColor: "#fafafa",
-  },
-
-  inputError: {
-    borderColor: "#dc2626",
-  },
-
-  inputReadOnly: {
-    backgroundColor: "#f3f4f6",
-    color: "#9ca3af",
-  },
-
-  errorText: {
-    fontSize: 12,
-    color: "#dc2626",
-    marginTop: 4,
-  },
-
+  // ── Checkbox ──────────────────────────────────
   checkboxWrapper: {
     marginBottom: 16,
   },
@@ -451,6 +390,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
+  // ── Info alert ────────────────────────────────
   alertBox: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -468,49 +408,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#6b7280",
     lineHeight: 18,
-  },
-
-  formErrorBox: {
-    backgroundColor: "#fee2e2",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
-  },
-
-  formErrorText: {
-    color: "#dc2626",
-    fontSize: 14,
-  },
-
-  button: {
-    backgroundColor: BRAND_ORANGE,
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 8,
-    marginBottom: 8,
-  },
-
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  loginText: {
-    fontSize: 14,
-    color: "#6b7280",
-    textAlign: "center",
-    marginTop: 16,
-  },
-
-  loginLink: {
-    color: BRAND_ORANGE,
-    fontWeight: "600",
   },
 
   // ── Success ────────────────────────────────────

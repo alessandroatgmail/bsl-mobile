@@ -12,16 +12,15 @@ import {
   ScrollView,
   ActivityIndicator,
   Image,
-  Dimensions,
 } from "react-native";
-
-// Screen height used to calculate proportional spacing
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 import i18n from "@/constants/i18n";
-
-const BRAND_ORANGE = "#e67e22";
-const BRAND_GOLD = "#d4b896";
-const BRAND_DARK = "#2b2b2b";
+import {
+  authStyles,
+  BRAND_ORANGE,
+  BRAND_GOLD,
+  BRAND_DARK,
+  SCREEN_HEIGHT,
+} from "@/styles/auth.styles";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
@@ -45,18 +44,18 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.root}
+      style={authStyles.root}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={authStyles.scroll}
         keyboardShouldPersistTaps="handled"
       >
         {/* ── Top: logo ────────────────────────────── */}
         <View style={styles.topSection}>
           <Image
             source={require("@/assets/images/logo-b.png")}
-            style={styles.logo}
+            style={authStyles.logo}
             resizeMode="contain"
           />
         </View>
@@ -67,11 +66,11 @@ export default function LoginScreen() {
         </View>
 
         {/* ── Bottom: form ──────────────────────────── */}
-        <View style={styles.form}>
+        <View style={authStyles.form}>
 
-          <Text style={styles.label}>{i18n.t("auth.email")}</Text>
+          <Text style={authStyles.label}>{i18n.t("auth.email")}</Text>
           <TextInput
-            style={styles.input}
+            style={authStyles.input}
             placeholder="tua@email.com"
             placeholderTextColor="#9ca3af"
             value={email}
@@ -81,9 +80,9 @@ export default function LoginScreen() {
             autoCorrect={false}
           />
 
-          <Text style={styles.label}>{i18n.t("auth.password")}</Text>
+          <Text style={authStyles.label}>{i18n.t("auth.password")}</Text>
           <TextInput
-            style={styles.input}
+            style={authStyles.input}
             placeholder="Inserisci la tua password"
             placeholderTextColor="#9ca3af"
             value={password}
@@ -92,13 +91,13 @@ export default function LoginScreen() {
           />
 
           {error ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{error}</Text>
+            <View style={authStyles.errorBox}>
+              <Text style={authStyles.errorText}>{error}</Text>
             </View>
           ) : null}
 
           <TouchableOpacity
-            style={[styles.button, isLoading && styles.buttonDisabled]}
+            style={[authStyles.button, isLoading && authStyles.buttonDisabled]}
             onPress={handleSubmit}
             disabled={isLoading}
             activeOpacity={0.8}
@@ -106,14 +105,14 @@ export default function LoginScreen() {
             {isLoading ? (
               <ActivityIndicator color="#ffffff" />
             ) : (
-              <Text style={styles.buttonText}>{i18n.t("auth.login")}</Text>
+              <Text style={authStyles.buttonText}>{i18n.t("auth.login")}</Text>
             )}
           </TouchableOpacity>
 
-          <Text style={styles.registerText}>
+          <Text style={authStyles.linkText}>
             {i18n.t("auth.noAccount")}{" "}
             <Text
-              style={styles.registerLink}
+              style={authStyles.linkHighlight}
               onPress={() => router.push("/(auth)/register")}
             >
               {i18n.t("auth.register")}
@@ -126,110 +125,27 @@ export default function LoginScreen() {
   );
 }
 
+// Only login-specific styles — everything shared lives in auth.styles.ts
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-  },
-
-  scroll: {
-    flexGrow: 1,
-  },
-
-  // Logo in alto con spazio generoso
   topSection: {
     alignItems: "center",
     paddingTop: 64,
     paddingBottom: 16,
   },
 
-  logo: {
-    height: 56,
-    width: 180,
-  },
-
-  // Tagline spostata di circa un terzo di schermo verso il basso
   middleSection: {
     alignItems: "center",
     paddingHorizontal: 40,
-    paddingTop: SCREEN_HEIGHT * 0.12,   // 12% dell'altezza schermo
+    paddingTop: SCREEN_HEIGHT * 0.12,
     paddingBottom: SCREEN_HEIGHT * 0.04,
   },
 
   tagline: {
     fontSize: 18,
-    color: "#d4b896",   // oro come da richiesta
+    color: BRAND_GOLD,
     textAlign: "center",
     lineHeight: 26,
     fontWeight: "500",
     fontStyle: "italic",
-  },
-
-  // Form nella parte inferiore con margini laterali e spazio dal bordo
-  form: {
-    paddingHorizontal: 24,
-    paddingBottom: 48,
-  },
-
-  label: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: BRAND_DARK,
-    marginBottom: 8,
-  },
-
-  input: {
-    borderWidth: 1,
-    borderColor: `${BRAND_GOLD}99`,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: BRAND_DARK,
-    backgroundColor: "#fafafa",
-    marginBottom: 16,
-  },
-
-  errorBox: {
-    backgroundColor: "#fee2e2",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
-  },
-
-  errorText: {
-    color: "#dc2626",
-    fontSize: 14,
-  },
-
-  button: {
-    backgroundColor: BRAND_ORANGE,
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 4,
-    marginBottom: 8,
-  },
-
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  registerText: {
-    fontSize: 14,
-    color: "#6b7280",
-    textAlign: "center",
-    marginTop: 16,
-  },
-
-  registerLink: {
-    color: BRAND_ORANGE,
-    fontWeight: "600",
   },
 });
