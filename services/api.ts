@@ -5,9 +5,9 @@ import { API_BASE_URL } from "@/constants/config";
 import { useAuthStore } from "@/stores/authStore";
 import { storage } from "@/utils/storage";
 
-// Custom error class carrying the HTTP status code
+// Custom error class carrying the HTTP status code and response body
 export class ApiError extends Error {
-  constructor(public status: number, message?: string) {
+  constructor(public status: number, public body?: unknown, message?: string) {
     super(message ?? `HTTP error ${status}`);
   }
 }
@@ -46,7 +46,11 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     }
   }
 
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) {
+    const text = await response.text();
+    const body = text ? JSON.parse(text) : undefined;
+    throw new ApiError(response.status, body);
+  }
 
   // Handle empty responses (e.g. 204 No Content)
   const text = await response.text();

@@ -1,14 +1,39 @@
 // services/authService.ts
-// Handles login, logout, and fetching the current user profile.
+// Handles login, logout, registration, and fetching the current user profile.
 
-import { apiClient } from "./api";
+import { apiClient, ApiError } from "./api";
 import { useAuthStore } from "@/stores/authStore";
 import { TokenResponse, User } from "@/types/auth.types";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
 
 interface LoginCredentials {
   email: string;
   password: string;
 }
+
+export interface RegisterPayload {
+  email: string;
+  password: string;
+  password2: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  date_of_birth: string;
+  place_of_birth: number | null;
+  ci: string;
+  address: string;
+  city: number | null;
+  postal_code: string;
+  country: number | null;
+  acsi: boolean;
+  acsi_number?: number;
+  acsi_expiration_date?: string;
+  privacy_consent: boolean;
+  marketing_consent: boolean;
+}
+
+// ── Service ───────────────────────────────────────────────────────────────────
 
 export const authService = {
 
@@ -17,20 +42,23 @@ export const authService = {
   // 2. Fetch user profile with the new access token
   // 3. Save everything to store + SecureStore
   login: async (credentials: LoginCredentials): Promise<void> => {
-    // Step 1: get tokens
     const tokens = await apiClient.post<TokenResponse>(
-      "/api/auth/token/",
+      "/api/auth/login/",
       credentials
     );
 
-    // Step 2: fetch user profile using the new access token
-    // We temporarily set the token in the store so apiClient can use it
+    // Temporarily set the access token so apiClient can use it for /me/
     useAuthStore.setState({ accessToken: tokens.access });
 
     const user = await apiClient.get<User>("/api/auth/me/");
 
-    // Step 3: persist tokens + user to SecureStore and update store
     await useAuthStore.getState().setAuth(user, tokens);
+  },
+
+  // POST /api/auth/register/
+  // Throws ApiError with body containing field-level errors on 4xx.
+  register: async (payload: RegisterPayload): Promise<void> => {
+    await apiClient.post("/api/auth/register/", payload);
   },
 
   // POST /api/auth/logout/
@@ -40,13 +68,11 @@ export const authService = {
       const refreshToken = useAuthStore.getState().refreshToken;
       await apiClient.post("/api/auth/logout/", { refresh: refreshToken });
     } finally {
-      // Always clear local state even if server call fails
       await useAuthStore.getState().clearAuth();
     }
   },
 
   // GET /api/auth/me/
-  // Fetch the current user profile (useful for refreshing user data).
   getMe: async (): Promise<User> => {
     return apiClient.get<User>("/api/auth/me/");
   },

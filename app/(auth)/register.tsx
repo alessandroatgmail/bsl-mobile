@@ -22,6 +22,11 @@ import {
   BRAND_DARK,
   SCREEN_HEIGHT,
 } from "@/styles/auth.styles";
+import { CitySearch } from "@/components/ui/CitySearch";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { CityResult } from "@/types/city.types";
+import { ApiError } from "@/services/api";
+import { authService, RegisterPayload } from "@/services/authService";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface FormData {
@@ -40,7 +45,10 @@ interface FormData {
   fiscalCode: string;
   acsiNumber: string;
   acsiExpirationDate: string;
-  isAcsiMember: boolean;
+  // City and country IDs sent to the backend (PrimaryKeyRelatedField)
+  placeOfBirthId: number | null;
+  cityId: number | null;
+  countryId: number | null;
   termsAccepted: boolean;
   marketingConsent: boolean;
 }
@@ -161,6 +169,7 @@ export default function RegisterScreen() {
     placeOfBirth: "", dateOfBirth: "", fiscalCode: "",
     acsiNumber: "", acsiExpirationDate: "",
     isAcsiMember: false, termsAccepted: false, marketingConsent: false,
+    placeOfBirthId: null, cityId: null, countryId: null,
   });
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
@@ -203,11 +212,60 @@ export default function RegisterScreen() {
     setIsLoading(true);
     setFormError("");
     try {
-      // TODO: call authService.register(formData)
+      const payload: RegisterPayload = {
+        email: formData.email,
+        password: formData.password,
+        password2: formData.confirmPassword,
+        first_name: formData.name,
+        last_name: formData.surname,
+        phone: formData.phone,
+        date_of_birth: formData.dateOfBirth,
+        place_of_birth: formData.placeOfBirthId,
+        ci: formData.fiscalCode,
+        address: formData.street,
+        city: formData.cityId,
+        postal_code: formData.postcode,
+        country: formData.countryId,
+        acsi: formData.isAcsiMember,
+        acsi_number: formData.acsiNumber ? Number(formData.acsiNumber) : undefined,
+        acsi_expiration_date: formData.acsiExpirationDate || undefined,
+        privacy_consent: formData.termsAccepted,
+        marketing_consent: formData.marketingConsent,
+      };
+
+      await authService.register(payload);
       setSuccess(true);
-      setTimeout(() => router.replace("/(auth)/login"), 3000);
-    } catch {
-      setFormError(i18n.t("auth.connectionError"));
+      setTimeout(() => router.replace("/(auth)/login"), 6000);
+    } catch (e) {
+      if (e instanceof ApiError) {
+        // Try to parse field-level errors from the response body
+        try {
+          const data = JSON.parse((e as any).message);
+          const newErrors: Partial<Record<keyof FormData, string>> = {};
+          const backendToFrontend: Record<string, keyof FormData> = {
+            first_name: "name",
+            last_name: "surname",
+            address: "street",
+            postal_code: "postcode",
+            place_of_birth: "placeOfBirth",
+            date_of_birth: "dateOfBirth",
+            ci: "fiscalCode",
+            acsi_number: "acsiNumber",
+            acsi_expiration_date: "acsiExpirationDate",
+            privacy_consent: "termsAccepted",
+            marketing_consent: "marketingConsent",
+          };
+          for (const [key, messages] of Object.entries(data as Record<string, unknown>)) {
+            const frontendKey = backendToFrontend[key] ?? key as keyof FormData;
+            newErrors[frontendKey] = Array.isArray(messages) ? messages[0] : String(messages);
+          }
+          setErrors(newErrors);
+        } catch {
+          setFormError(i18n.t("auth.connectionError"));
+        }
+      } else {
+        setFormError(i18n.t("auth.connectionError"));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -241,15 +299,41 @@ export default function RegisterScreen() {
           <SectionTitle label={i18n.t("register.sections.personal")} />
           <Field label={i18n.t("register.fields.name")} value={formData.name} onChangeText={v => update("name", v)} error={errors.name} required />
           <Field label={i18n.t("register.fields.surname")} value={formData.surname} onChangeText={v => update("surname", v)} error={errors.surname} required />
-          <Field label={i18n.t("register.fields.placeOfBirth")} value={formData.placeOfBirth} onChangeText={v => update("placeOfBirth", v)} placeholder={i18n.t("register.placeholders.city")} error={errors.placeOfBirth} required />
-          <Field label={i18n.t("register.fields.dateOfBirth")} value={formData.dateOfBirth} onChangeText={v => update("dateOfBirth", v)} placeholder="YYYY-MM-DD" error={errors.dateOfBirth} required />
+          <CitySearch
+            label={i18n.t("register.fields.placeOfBirth")}
+            value={formData.placeOfBirth}
+            onSelect={(city: CityResult) => {
+              update("placeOfBirth", city.name);
+              update("placeOfBirthId", city.id);
+            }}
+            error={errors.placeOfBirth}
+            required
+          />
+          <DatePicker
+            label={i18n.t("register.fields.dateOfBirth")}
+            value={formData.dateOfBirth}
+            onChange={v => update("dateOfBirth", v)}
+            error={errors.dateOfBirth}
+            required
+          />
           <Field label={i18n.t("register.fields.fiscalCode")} value={formData.fiscalCode} onChangeText={v => update("fiscalCode", v)} placeholder="es. RSSMRA85M01H501U" error={errors.fiscalCode} required />
           <Field label={i18n.t("register.fields.phone")} value={formData.phone} onChangeText={v => update("phone", v)} placeholder="+39 333 1234567" keyboardType="phone-pad" error={errors.phone} required />
 
           <SectionTitle label={i18n.t("register.sections.address")} />
           <Field label={i18n.t("register.fields.street")} value={formData.street} onChangeText={v => update("street", v)} placeholder="es. Via Roma 123" error={errors.street} required />
           <Field label={i18n.t("register.fields.postcode")} value={formData.postcode} onChangeText={v => update("postcode", v)} placeholder="00100" keyboardType="numeric" error={errors.postcode} required />
-          <Field label={i18n.t("register.fields.city")} value={formData.city} onChangeText={v => update("city", v)} placeholder={i18n.t("register.placeholders.city")} error={errors.city} required />
+          <CitySearch
+            label={i18n.t("register.fields.city")}
+            value={formData.city}
+            onSelect={(city: CityResult) => {
+              update("city", city.name);
+              update("cityId", city.id);
+              update("countryId", city.country_id);
+              update("country", city.country_name);
+            }}
+            error={errors.city}
+            required
+          />
           <Field label={i18n.t("register.fields.country")} value={formData.country} onChangeText={v => update("country", v)} placeholder={i18n.t("register.placeholders.autoFilled")} editable={false} />
 
           <SectionTitle label={i18n.t("register.sections.account")} />
@@ -272,7 +356,14 @@ export default function RegisterScreen() {
           {formData.isAcsiMember ? (
             <>
               <Field label={i18n.t("register.fields.acsiNumber")} value={formData.acsiNumber} onChangeText={v => update("acsiNumber", v)} placeholder="123456" keyboardType="numeric" error={errors.acsiNumber} required />
-              <Field label={i18n.t("register.fields.acsiExpirationDate")} value={formData.acsiExpirationDate} onChangeText={v => update("acsiExpirationDate", v)} placeholder="YYYY-MM-DD" error={errors.acsiExpirationDate} required />
+              <DatePicker
+                label={i18n.t("register.fields.acsiExpirationDate")}
+                value={formData.acsiExpirationDate}
+                onChange={v => update("acsiExpirationDate", v)}
+                error={errors.acsiExpirationDate}
+                required
+                maximumDate={new Date(new Date().getFullYear() + 2, 11, 31)}
+              />
             </>
           ) : (
             <InfoAlert message={i18n.t("register.acsiInfo")} />

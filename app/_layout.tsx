@@ -26,7 +26,11 @@ export default function RootLayout() {
     if (!isAuthenticated && !inAuthGroup) {
       router.replace("/(auth)/login");
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace("/(tabs)");
+      // Only redirect to tabs if user is authenticated AND on login screen
+      // Allow access to register even if authenticated (edge case)
+      if (segments[0] === "(auth)" && segments[1] === "login") {
+        router.replace("/(tabs)");
+      }
     }
   }, [isMounted, isAuthenticated, isLoading, segments]);
 
