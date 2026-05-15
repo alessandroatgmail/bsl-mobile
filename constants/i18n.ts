@@ -65,6 +65,8 @@ const translations = {
       connectionError: "Errore di connessione. Riprova.",
       noAccount: "Non hai un account?",
       register: "Registrati qui",
+      tagline: "Collegati alla comunità di ballerini più grande del Veneto",
+
 
     },
 
@@ -156,9 +158,10 @@ const translations = {
       password: "Password",
       loginError: "Invalid email or password.",
       connectionError: "Connection error. Please try again.",
-
       noAccount: "Don't have an account?",
       register: "Register here",
+      tagline: "Connect with the largest swing dance community in Veneto",
+
     },
 
     // Home

@@ -1,6 +1,4 @@
 // app/(auth)/login.tsx
-// Login screen — mirrors the web layout:
-// centered card with icon, email/password inputs, orange submit button.
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -9,17 +7,18 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  useColorScheme,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   ActivityIndicator,
   Image,
+  Dimensions,
 } from "react-native";
-import { Colors } from "@/constants/colors";
+
+// Screen height used to calculate proportional spacing
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 import i18n from "@/constants/i18n";
 
-// Brand colors — same as the web version
 const BRAND_ORANGE = "#e67e22";
 const BRAND_GOLD = "#d4b896";
 const BRAND_DARK = "#2b2b2b";
@@ -31,8 +30,6 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
 
   const router = useRouter();
-  const scheme = useColorScheme() ?? "light";
-  const colors = Colors[scheme];
 
   async function handleSubmit() {
     setError("");
@@ -48,59 +45,58 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.root, { backgroundColor: BRAND_DARK }]}
+      style={styles.root}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
       >
-        {/* ── Card ─────────────────────────────────── */}
-        <View style={styles.card}>
-
-          {/* Logo centrato */}
+        {/* ── Top: logo ────────────────────────────── */}
+        <View style={styles.topSection}>
           <Image
             source={require("@/assets/images/logo-b.png")}
             style={styles.logo}
             resizeMode="contain"
           />
+        </View>
 
-          {/* ── Email field ──────────────────────── */}
-          <View style={styles.fieldWrapper}>
-            <Text style={styles.label}>{i18n.t("auth.email")}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="tua@email.com"
-              placeholderTextColor="#9ca3af"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              autoCorrect={false}
-            />
-          </View>
+        {/* ── Middle: tagline ───────────────────────── */}
+        <View style={styles.middleSection}>
+          <Text style={styles.tagline}>{i18n.t("auth.tagline")}</Text>
+        </View>
 
-          {/* ── Password field ───────────────────── */}
-          <View style={styles.fieldWrapper}>
-            <Text style={styles.label}>{i18n.t("auth.password")}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Inserisci la tua password"
-              placeholderTextColor="#9ca3af"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-            />
-          </View>
+        {/* ── Bottom: form ──────────────────────────── */}
+        <View style={styles.form}>
 
-          {/* ── Error message ────────────────────── */}
+          <Text style={styles.label}>{i18n.t("auth.email")}</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="tua@email.com"
+            placeholderTextColor="#9ca3af"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            autoCorrect={false}
+          />
+
+          <Text style={styles.label}>{i18n.t("auth.password")}</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Inserisci la tua password"
+            placeholderTextColor="#9ca3af"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+          />
+
           {error ? (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
 
-          {/* ── Submit button ────────────────────── */}
           <TouchableOpacity
             style={[styles.button, isLoading && styles.buttonDisabled]}
             onPress={handleSubmit}
@@ -114,8 +110,6 @@ export default function LoginScreen() {
             )}
           </TouchableOpacity>
 
-          {/* ── Register link ────────────────────── */}
-          {/* Nested Text keeps the link inline with the text, like <span> in web */}
           <Text style={styles.registerText}>
             {i18n.t("auth.noAccount")}{" "}
             <Text
@@ -135,56 +129,65 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    backgroundColor: "#ffffff",
   },
 
   scroll: {
     flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 48,
   },
 
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: `${BRAND_GOLD}4D`,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+  // Logo in alto con spazio generoso
+  topSection: {
+    alignItems: "center",
+    paddingTop: 64,
+    paddingBottom: 16,
   },
 
   logo: {
-    height: 32,
-    width: 120,
-    backgroundColor: "transparent",
-    alignSelf: "center",
-    marginBottom: 20,
+    height: 56,
+    width: 180,
   },
 
-  fieldWrapper: {
-    marginBottom: 16,
+  // Tagline spostata di circa un terzo di schermo verso il basso
+  middleSection: {
+    alignItems: "center",
+    paddingHorizontal: 40,
+    paddingTop: SCREEN_HEIGHT * 0.12,   // 12% dell'altezza schermo
+    paddingBottom: SCREEN_HEIGHT * 0.04,
+  },
+
+  tagline: {
+    fontSize: 18,
+    color: "#d4b896",   // oro come da richiesta
+    textAlign: "center",
+    lineHeight: 26,
+    fontWeight: "500",
+    fontStyle: "italic",
+  },
+
+  // Form nella parte inferiore con margini laterali e spazio dal bordo
+  form: {
+    paddingHorizontal: 24,
+    paddingBottom: 48,
   },
 
   label: {
     fontSize: 14,
     fontWeight: "500",
     color: BRAND_DARK,
-    marginBottom: 6,
+    marginBottom: 8,
   },
 
   input: {
     borderWidth: 1,
-    borderColor: `${BRAND_GOLD}4D`,
+    borderColor: `${BRAND_GOLD}99`,
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     fontSize: 15,
     color: BRAND_DARK,
     backgroundColor: "#fafafa",
+    marginBottom: 16,
   },
 
   errorBox: {
@@ -204,7 +207,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 14,
     alignItems: "center",
-    marginTop: 8,
+    marginTop: 4,
+    marginBottom: 8,
   },
 
   buttonDisabled: {
