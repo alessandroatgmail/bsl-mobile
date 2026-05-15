@@ -1,7 +1,4 @@
 // app/_layout.tsx
-// Root layout — handles auth-based navigation.
-// The redirect is delayed until after the layout is fully mounted.
-
 import { useEffect, useState } from "react";
 import { Slot, useRouter, useSegments } from "expo-router";
 import { useAuthStore } from "@/stores/authStore";
@@ -9,20 +6,22 @@ import { useAuthStore } from "@/stores/authStore";
 export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, initialize } = useAuthStore();
 
-  // Track whether the layout has mounted before attempting any navigation
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    initialize();
     setIsMounted(true);
   }, []);
 
   useEffect(() => {
-    // Do not navigate until the layout is mounted and auth state is known
-    if (!isMounted || isLoading) return;
+    // Wait until layout is mounted, auth is resolved, and segments are available
+    if (!isMounted || isLoading || !segments || segments.length === 0) return;
 
     const inAuthGroup = segments[0] === "(auth)";
+
+    console.log("Auth state:", { isAuthenticated, segments: segments[0] });
 
     if (!isAuthenticated && !inAuthGroup) {
       router.replace("/(auth)/login");
@@ -31,6 +30,5 @@ export default function RootLayout() {
     }
   }, [isMounted, isAuthenticated, isLoading, segments]);
 
-  // Slot renders the current active route
   return <Slot />;
 }

@@ -1,6 +1,8 @@
 // app/(auth)/login.tsx
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { authService } from "@/services/authService";
+import { ApiError } from "@/services/api";
 import {
   View,
   Text,
@@ -34,9 +36,15 @@ export default function LoginScreen() {
     setError("");
     setIsLoading(true);
     try {
-      // TODO: connect authService.login({ email, password })
-    } catch {
-      setError(i18n.t("auth.loginError"));
+      await authService.login({ email, password });
+      // Redirect directly here after successful login
+      router.replace("/(tabs)");
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        setError(i18n.t("auth.loginError"));
+      } else {
+        setError(i18n.t("auth.connectionError"));
+      }
     } finally {
       setIsLoading(false);
     }
