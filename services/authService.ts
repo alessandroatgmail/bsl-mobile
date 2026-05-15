@@ -43,7 +43,7 @@ export const authService = {
   // 3. Save everything to store + SecureStore
   login: async (credentials: LoginCredentials): Promise<void> => {
     const tokens = await apiClient.post<TokenResponse>(
-      "/api/auth/login/",
+      "/api/auth/token/",
       credentials
     );
 

@@ -48,13 +48,23 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   if (!response.ok) {
     const text = await response.text();
-    const body = text ? JSON.parse(text) : undefined;
+    let body: unknown;
+    try {
+      body = text ? JSON.parse(text) : undefined;
+    } catch {
+      body = undefined;
+    }
     throw new ApiError(response.status, body);
   }
 
-  // Handle empty responses (e.g. 204 No Content)
+  // Handle empty responses (204, 205 No Content)
   const text = await response.text();
-  return text ? JSON.parse(text) : ({} as T);
+  if (!text) return {} as T;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {} as T;
+  }
 }
 
 // Tries to get a new access token using the stored refresh token
